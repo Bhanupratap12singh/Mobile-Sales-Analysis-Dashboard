@@ -1,0 +1,823 @@
+{
+  "kpis": {
+    "total_transactions": 3835,
+    "total_units_sold": 19150,
+    "total_revenue_inr": 769204987.97,
+    "average_order_value_inr": 200574.96,
+    "average_unit_price_inr": 40114.04,
+    "median_unit_price_inr": 40136.49,
+    "average_units_per_transaction": 4.99,
+    "average_customer_rating": 3.69,
+    "satisfaction_rate_4plus_pct": 60.78,
+    "average_customer_age": 38.1
+  },
+  "by_brand": [
+    {
+      "Brand": "Apple",
+      "transactions": 783,
+      "units_sold": 3932,
+      "total_revenue": 161615729.97,
+      "avg_unit_price": 40996.96,
+      "avg_rating": 3.71,
+      "revenue_share_pct": 21.01
+    },
+    {
+      "Brand": "Samsung",
+      "transactions": 775,
+      "units_sold": 3923,
+      "total_revenue": 160038054.5,
+      "avg_unit_price": 40343.89,
+      "avg_rating": 3.7,
+      "revenue_share_pct": 20.81
+    },
+    {
+      "Brand": "OnePlus",
+      "transactions": 768,
+      "units_sold": 3830,
+      "total_revenue": 153719438.84,
+      "avg_unit_price": 40041.72,
+      "avg_rating": 3.68,
+      "revenue_share_pct": 19.98
+    },
+    {
+      "Brand": "Vivo",
+      "transactions": 766,
+      "units_sold": 3801,
+      "total_revenue": 150078427.83,
+      "avg_unit_price": 39435.85,
+      "avg_rating": 3.65,
+      "revenue_share_pct": 19.51
+    },
+    {
+      "Brand": "Xiaomi",
+      "transactions": 743,
+      "units_sold": 3664,
+      "total_revenue": 143753336.83,
+      "avg_unit_price": 39717.76,
+      "avg_rating": 3.72,
+      "revenue_share_pct": 18.69
+    }
+  ],
+  "by_model": [
+    {
+      "Brand": "Apple",
+      "Mobile Model": "iPhone SE",
+      "transactions": 280,
+      "units_sold": 1430,
+      "total_revenue": 59572003.52,
+      "avg_unit_price": 40792.1,
+      "avg_rating": 3.79
+    },
+    {
+      "Brand": "OnePlus",
+      "Mobile Model": "OnePlus Nord",
+      "transactions": 273,
+      "units_sold": 1409,
+      "total_revenue": 57888590.53,
+      "avg_unit_price": 40739.0,
+      "avg_rating": 3.63
+    },
+    {
+      "Brand": "Samsung",
+      "Mobile Model": "Galaxy Note 20",
+      "transactions": 266,
+      "units_sold": 1382,
+      "total_revenue": 56005282.17,
+      "avg_unit_price": 40760.78,
+      "avg_rating": 3.61
+    },
+    {
+      "Brand": "Vivo",
+      "Mobile Model": "Vivo Y51",
+      "transactions": 283,
+      "units_sold": 1429,
+      "total_revenue": 54837667.19,
+      "avg_unit_price": 38940.32,
+      "avg_rating": 3.64
+    },
+    {
+      "Brand": "Samsung",
+      "Mobile Model": "Galaxy S21",
+      "transactions": 260,
+      "units_sold": 1305,
+      "total_revenue": 53270713.66,
+      "avg_unit_price": 41132.1,
+      "avg_rating": 3.71
+    },
+    {
+      "Brand": "Apple",
+      "Mobile Model": "iPhone 11",
+      "transactions": 265,
+      "units_sold": 1263,
+      "total_revenue": 51520221.17,
+      "avg_unit_price": 40933.11,
+      "avg_rating": 3.66
+    },
+    {
+      "Brand": "Samsung",
+      "Mobile Model": "Galaxy A51",
+      "transactions": 249,
+      "units_sold": 1236,
+      "total_revenue": 50762058.67,
+      "avg_unit_price": 39075.5,
+      "avg_rating": 3.8
+    },
+    {
+      "Brand": "Apple",
+      "Mobile Model": "iPhone 12",
+      "transactions": 238,
+      "units_sold": 1239,
+      "total_revenue": 50523505.28,
+      "avg_unit_price": 41309.08,
+      "avg_rating": 3.66
+    },
+    {
+      "Brand": "Vivo",
+      "Mobile Model": "Vivo V20",
+      "transactions": 243,
+      "units_sold": 1237,
+      "total_revenue": 49711091.6,
+      "avg_unit_price": 39302.01,
+      "avg_rating": 3.69
+    },
+    {
+      "Brand": "Xiaomi",
+      "Mobile Model": "Mi 11",
+      "transactions": 263,
+      "units_sold": 1285,
+      "total_revenue": 49590650.56,
+      "avg_unit_price": 39404.12,
+      "avg_rating": 3.79
+    },
+    {
+      "Brand": "Xiaomi",
+      "Mobile Model": "Redmi Note 10",
+      "transactions": 251,
+      "units_sold": 1251,
+      "total_revenue": 49472326.48,
+      "avg_unit_price": 39623.51,
+      "avg_rating": 3.67
+    },
+    {
+      "Brand": "OnePlus",
+      "Mobile Model": "OnePlus 8T",
+      "transactions": 249,
+      "units_sold": 1224,
+      "total_revenue": 49378105.27,
+      "avg_unit_price": 40017.74,
+      "avg_rating": 3.74
+    },
+    {
+      "Brand": "OnePlus",
+      "Mobile Model": "OnePlus 9",
+      "transactions": 246,
+      "units_sold": 1197,
+      "total_revenue": 46452743.04,
+      "avg_unit_price": 39292.17,
+      "avg_rating": 3.68
+    },
+    {
+      "Brand": "Vivo",
+      "Mobile Model": "Vivo S1",
+      "transactions": 240,
+      "units_sold": 1135,
+      "total_revenue": 45529669.04,
+      "avg_unit_price": 40155.66,
+      "avg_rating": 3.62
+    },
+    {
+      "Brand": "Xiaomi",
+      "Mobile Model": "Redmi 9",
+      "transactions": 229,
+      "units_sold": 1128,
+      "total_revenue": 44690359.79,
+      "avg_unit_price": 40181.28,
+      "avg_rating": 3.7
+    }
+  ],
+  "by_city": [
+    {
+      "City": "Delhi",
+      "transactions": 1008,
+      "units_sold": 5078,
+      "total_revenue": 203883475.85,
+      "revenue_share_pct": 26.51
+    },
+    {
+      "City": "Mumbai",
+      "transactions": 654,
+      "units_sold": 3207,
+      "total_revenue": 127191279.71,
+      "revenue_share_pct": 16.54
+    },
+    {
+      "City": "Ranchi",
+      "transactions": 153,
+      "units_sold": 761,
+      "total_revenue": 31018767.25,
+      "revenue_share_pct": 4.03
+    },
+    {
+      "City": "Chennai",
+      "transactions": 125,
+      "units_sold": 715,
+      "total_revenue": 30759533.53,
+      "revenue_share_pct": 4.0
+    },
+    {
+      "City": "Rajkot",
+      "transactions": 126,
+      "units_sold": 643,
+      "total_revenue": 27326700.55,
+      "revenue_share_pct": 3.55
+    },
+    {
+      "City": "Jodhpur",
+      "transactions": 127,
+      "units_sold": 677,
+      "total_revenue": 27172939.04,
+      "revenue_share_pct": 3.53
+    },
+    {
+      "City": "Bangalore",
+      "transactions": 136,
+      "units_sold": 651,
+      "total_revenue": 26994947.78,
+      "revenue_share_pct": 3.51
+    },
+    {
+      "City": "Lucknow",
+      "transactions": 130,
+      "units_sold": 673,
+      "total_revenue": 26843792.05,
+      "revenue_share_pct": 3.49
+    },
+    {
+      "City": "Madurai",
+      "transactions": 123,
+      "units_sold": 633,
+      "total_revenue": 26674256.78,
+      "revenue_share_pct": 3.47
+    },
+    {
+      "City": "Gorakhpur",
+      "transactions": 130,
+      "units_sold": 653,
+      "total_revenue": 25663158.94,
+      "revenue_share_pct": 3.34
+    },
+    {
+      "City": "Indore",
+      "transactions": 129,
+      "units_sold": 655,
+      "total_revenue": 25515413.7,
+      "revenue_share_pct": 3.32
+    },
+    {
+      "City": "Coimbatore",
+      "transactions": 118,
+      "units_sold": 611,
+      "total_revenue": 24855628.28,
+      "revenue_share_pct": 3.23
+    },
+    {
+      "City": "Bhopal",
+      "transactions": 124,
+      "units_sold": 634,
+      "total_revenue": 24581030.03,
+      "revenue_share_pct": 3.2
+    },
+    {
+      "City": "Hyderabad",
+      "transactions": 138,
+      "units_sold": 636,
+      "total_revenue": 24500746.86,
+      "revenue_share_pct": 3.19
+    },
+    {
+      "City": "Patna",
+      "transactions": 117,
+      "units_sold": 555,
+      "total_revenue": 23686296.85,
+      "revenue_share_pct": 3.08
+    },
+    {
+      "City": "Ludhiana",
+      "transactions": 120,
+      "units_sold": 608,
+      "total_revenue": 23452860.16,
+      "revenue_share_pct": 3.05
+    },
+    {
+      "City": "Kanpur",
+      "transactions": 125,
+      "units_sold": 589,
+      "total_revenue": 23167302.71,
+      "revenue_share_pct": 3.01
+    },
+    {
+      "City": "Kolkata",
+      "transactions": 129,
+      "units_sold": 597,
+      "total_revenue": 23128631.28,
+      "revenue_share_pct": 3.01
+    },
+    {
+      "City": "Vadodara",
+      "transactions": 123,
+      "units_sold": 574,
+      "total_revenue": 22788226.62,
+      "revenue_share_pct": 2.96
+    }
+  ],
+  "by_payment_method": [
+    {
+      "Payment Method": "UPI",
+      "transactions": 1011,
+      "units_sold": 4997,
+      "total_revenue": 201673761.51,
+      "transaction_share_pct": 26.36
+    },
+    {
+      "Payment Method": "Debit Card",
+      "transactions": 948,
+      "units_sold": 4841,
+      "total_revenue": 195738781.11,
+      "transaction_share_pct": 24.72
+    },
+    {
+      "Payment Method": "Credit Card",
+      "transactions": 947,
+      "units_sold": 4650,
+      "total_revenue": 186698480.4,
+      "transaction_share_pct": 24.69
+    },
+    {
+      "Payment Method": "Cash",
+      "transactions": 929,
+      "units_sold": 4662,
+      "total_revenue": 185093964.95,
+      "transaction_share_pct": 24.22
+    }
+  ],
+  "by_price_segment": [
+    {
+      "Price_Segment": "Premium (> \u20b950K)",
+      "transactions": 1295,
+      "units_sold": 6415,
+      "total_revenue": 384284989.91
+    },
+    {
+      "Price_Segment": "Mid-Range (\u20b925K\u2013\u20b950K)",
+      "transactions": 1632,
+      "units_sold": 8230,
+      "total_revenue": 307527912.81
+    },
+    {
+      "Price_Segment": "Budget (<= \u20b925K)",
+      "transactions": 908,
+      "units_sold": 4505,
+      "total_revenue": 77392085.25
+    }
+  ],
+  "by_year": [
+    {
+      "Year": 2021,
+      "transactions": 296,
+      "units_sold": 1471,
+      "total_revenue": 58815520.38
+    },
+    {
+      "Year": 2022,
+      "transactions": 1281,
+      "units_sold": 6434,
+      "total_revenue": 261989840.26
+    },
+    {
+      "Year": 2023,
+      "transactions": 1285,
+      "units_sold": 6364,
+      "total_revenue": 253314219.03
+    },
+    {
+      "Year": 2024,
+      "transactions": 973,
+      "units_sold": 4881,
+      "total_revenue": 195085408.3
+    }
+  ],
+  "by_month": [
+    {
+      "Year_Month": "2021-10",
+      "transactions": 78,
+      "units_sold": 382,
+      "total_revenue": 14420433.21,
+      "avg_price": 38690.64
+    },
+    {
+      "Year_Month": "2021-11",
+      "transactions": 109,
+      "units_sold": 544,
+      "total_revenue": 21883369.71,
+      "avg_price": 41340.29
+    },
+    {
+      "Year_Month": "2021-12",
+      "transactions": 109,
+      "units_sold": 545,
+      "total_revenue": 22511717.46,
+      "avg_price": 40406.33
+    },
+    {
+      "Year_Month": "2022-01",
+      "transactions": 116,
+      "units_sold": 604,
+      "total_revenue": 22774652.15,
+      "avg_price": 37693.73
+    },
+    {
+      "Year_Month": "2022-02",
+      "transactions": 96,
+      "units_sold": 445,
+      "total_revenue": 19564975.72,
+      "avg_price": 44095.93
+    },
+    {
+      "Year_Month": "2022-03",
+      "transactions": 106,
+      "units_sold": 562,
+      "total_revenue": 24606558.2,
+      "avg_price": 43175.83
+    },
+    {
+      "Year_Month": "2022-04",
+      "transactions": 99,
+      "units_sold": 506,
+      "total_revenue": 19316053.97,
+      "avg_price": 39294.48
+    },
+    {
+      "Year_Month": "2022-05",
+      "transactions": 109,
+      "units_sold": 531,
+      "total_revenue": 22951959.91,
+      "avg_price": 42440.13
+    },
+    {
+      "Year_Month": "2022-06",
+      "transactions": 102,
+      "units_sold": 534,
+      "total_revenue": 21681046.15,
+      "avg_price": 39738.99
+    },
+    {
+      "Year_Month": "2022-07",
+      "transactions": 111,
+      "units_sold": 592,
+      "total_revenue": 24729729.07,
+      "avg_price": 41002.4
+    },
+    {
+      "Year_Month": "2022-08",
+      "transactions": 110,
+      "units_sold": 588,
+      "total_revenue": 23118280.0,
+      "avg_price": 39951.49
+    },
+    {
+      "Year_Month": "2022-09",
+      "transactions": 105,
+      "units_sold": 499,
+      "total_revenue": 18746359.57,
+      "avg_price": 38352.82
+    },
+    {
+      "Year_Month": "2022-10",
+      "transactions": 109,
+      "units_sold": 515,
+      "total_revenue": 21973396.68,
+      "avg_price": 40599.15
+    },
+    {
+      "Year_Month": "2022-11",
+      "transactions": 107,
+      "units_sold": 520,
+      "total_revenue": 21976662.66,
+      "avg_price": 40889.02
+    },
+    {
+      "Year_Month": "2022-12",
+      "transactions": 111,
+      "units_sold": 538,
+      "total_revenue": 20550166.18,
+      "avg_price": 39325.56
+    },
+    {
+      "Year_Month": "2023-01",
+      "transactions": 110,
+      "units_sold": 545,
+      "total_revenue": 23581848.08,
+      "avg_price": 42808.29
+    },
+    {
+      "Year_Month": "2023-02",
+      "transactions": 95,
+      "units_sold": 502,
+      "total_revenue": 18857455.71,
+      "avg_price": 37450.06
+    },
+    {
+      "Year_Month": "2023-03",
+      "transactions": 111,
+      "units_sold": 535,
+      "total_revenue": 20449996.77,
+      "avg_price": 38260.5
+    },
+    {
+      "Year_Month": "2023-04",
+      "transactions": 108,
+      "units_sold": 521,
+      "total_revenue": 21427348.26,
+      "avg_price": 40964.19
+    },
+    {
+      "Year_Month": "2023-05",
+      "transactions": 111,
+      "units_sold": 567,
+      "total_revenue": 24173262.84,
+      "avg_price": 43029.81
+    },
+    {
+      "Year_Month": "2023-06",
+      "transactions": 106,
+      "units_sold": 511,
+      "total_revenue": 18791951.83,
+      "avg_price": 37023.39
+    },
+    {
+      "Year_Month": "2023-07",
+      "transactions": 108,
+      "units_sold": 575,
+      "total_revenue": 24486350.45,
+      "avg_price": 42754.79
+    },
+    {
+      "Year_Month": "2023-08",
+      "transactions": 111,
+      "units_sold": 500,
+      "total_revenue": 18894364.11,
+      "avg_price": 37468.28
+    },
+    {
+      "Year_Month": "2023-09",
+      "transactions": 110,
+      "units_sold": 539,
+      "total_revenue": 19576487.41,
+      "avg_price": 36901.85
+    },
+    {
+      "Year_Month": "2023-10",
+      "transactions": 105,
+      "units_sold": 525,
+      "total_revenue": 22064641.34,
+      "avg_price": 41027.81
+    },
+    {
+      "Year_Month": "2023-11",
+      "transactions": 104,
+      "units_sold": 518,
+      "total_revenue": 19892209.23,
+      "avg_price": 38858.7
+    },
+    {
+      "Year_Month": "2023-12",
+      "transactions": 106,
+      "units_sold": 526,
+      "total_revenue": 21118303.0,
+      "avg_price": 39889.77
+    },
+    {
+      "Year_Month": "2024-01",
+      "transactions": 105,
+      "units_sold": 523,
+      "total_revenue": 21924800.97,
+      "avg_price": 43755.78
+    },
+    {
+      "Year_Month": "2024-02",
+      "transactions": 100,
+      "units_sold": 504,
+      "total_revenue": 20347234.05,
+      "avg_price": 41341.0
+    },
+    {
+      "Year_Month": "2024-03",
+      "transactions": 107,
+      "units_sold": 599,
+      "total_revenue": 23915401.44,
+      "avg_price": 38260.81
+    },
+    {
+      "Year_Month": "2024-04",
+      "transactions": 104,
+      "units_sold": 501,
+      "total_revenue": 21720750.46,
+      "avg_price": 43218.48
+    },
+    {
+      "Year_Month": "2024-05",
+      "transactions": 105,
+      "units_sold": 527,
+      "total_revenue": 20994264.76,
+      "avg_price": 39624.08
+    },
+    {
+      "Year_Month": "2024-06",
+      "transactions": 113,
+      "units_sold": 552,
+      "total_revenue": 21343233.93,
+      "avg_price": 39060.77
+    },
+    {
+      "Year_Month": "2024-07",
+      "transactions": 108,
+      "units_sold": 533,
+      "total_revenue": 20428003.69,
+      "avg_price": 37993.07
+    },
+    {
+      "Year_Month": "2024-08",
+      "transactions": 101,
+      "units_sold": 504,
+      "total_revenue": 19552344.91,
+      "avg_price": 38672.87
+    },
+    {
+      "Year_Month": "2024-09",
+      "transactions": 100,
+      "units_sold": 483,
+      "total_revenue": 18577125.29,
+      "avg_price": 38963.49
+    },
+    {
+      "Year_Month": "2024-10",
+      "transactions": 30,
+      "units_sold": 155,
+      "total_revenue": 6282248.8,
+      "avg_price": 38997.39
+    }
+  ],
+  "by_day_of_week": [
+    {
+      "Day Name": "Monday",
+      "transactions": 549,
+      "units_sold": 2795,
+      "total_revenue": 113543379.95
+    },
+    {
+      "Day Name": "Tuesday",
+      "transactions": 541,
+      "units_sold": 2712,
+      "total_revenue": 109566845.13
+    },
+    {
+      "Day Name": "Wednesday",
+      "transactions": 544,
+      "units_sold": 2622,
+      "total_revenue": 104914665.53
+    },
+    {
+      "Day Name": "Thursday",
+      "transactions": 540,
+      "units_sold": 2671,
+      "total_revenue": 106724167.28
+    },
+    {
+      "Day Name": "Friday",
+      "transactions": 550,
+      "units_sold": 2819,
+      "total_revenue": 111750250.55
+    },
+    {
+      "Day Name": "Saturday",
+      "transactions": 564,
+      "units_sold": 2852,
+      "total_revenue": 114621857.8
+    },
+    {
+      "Day Name": "Sunday",
+      "transactions": 547,
+      "units_sold": 2679,
+      "total_revenue": 108083821.73
+    }
+  ],
+  "by_rating": [
+    {
+      "Customer Ratings": 5,
+      "transactions": 1488,
+      "total_revenue": 307360087.78
+    },
+    {
+      "Customer Ratings": 4,
+      "transactions": 843,
+      "total_revenue": 166810562.09
+    },
+    {
+      "Customer Ratings": 3,
+      "transactions": 652,
+      "total_revenue": 127578090.12
+    },
+    {
+      "Customer Ratings": 2,
+      "transactions": 543,
+      "total_revenue": 106192479.71
+    },
+    {
+      "Customer Ratings": 1,
+      "transactions": 309,
+      "total_revenue": 61263768.27
+    }
+  ],
+  "correlation_matrix": {
+    "Units Sold": {
+      "Units Sold": 1.0,
+      "Price Per Unit": 0.006,
+      "Total Revenue": 0.7346,
+      "Customer Age": 0.0191,
+      "Customer Ratings": 0.0201,
+      "Month": -0.0208,
+      "Year": -0.0001,
+      "Day_of_Week_Num": -0.0051
+    },
+    "Price Per Unit": {
+      "Units Sold": 0.006,
+      "Price Per Unit": 1.0,
+      "Total Revenue": 0.6051,
+      "Customer Age": 0.0048,
+      "Customer Ratings": 0.0141,
+      "Month": -0.0292,
+      "Year": -0.0111,
+      "Day_of_Week_Num": 0.0058
+    },
+    "Total Revenue": {
+      "Units Sold": 0.7346,
+      "Price Per Unit": 0.6051,
+      "Total Revenue": 1.0,
+      "Customer Age": 0.0214,
+      "Customer Ratings": 0.0272,
+      "Month": -0.0296,
+      "Year": -0.008,
+      "Day_of_Week_Num": -0.0079
+    },
+    "Customer Age": {
+      "Units Sold": 0.0191,
+      "Price Per Unit": 0.0048,
+      "Total Revenue": 0.0214,
+      "Customer Age": 1.0,
+      "Customer Ratings": -0.0105,
+      "Month": -0.0086,
+      "Year": -0.0021,
+      "Day_of_Week_Num": -0.0119
+    },
+    "Customer Ratings": {
+      "Units Sold": 0.0201,
+      "Price Per Unit": 0.0141,
+      "Total Revenue": 0.0272,
+      "Customer Age": -0.0105,
+      "Customer Ratings": 1.0,
+      "Month": 0.0743,
+      "Year": -0.2056,
+      "Day_of_Week_Num": 0.0096
+    },
+    "Month": {
+      "Units Sold": -0.0208,
+      "Price Per Unit": -0.0292,
+      "Total Revenue": -0.0296,
+      "Customer Age": -0.0086,
+      "Customer Ratings": 0.0743,
+      "Month": 1.0,
+      "Year": -0.3352,
+      "Day_of_Week_Num": 0.0136
+    },
+    "Year": {
+      "Units Sold": -0.0001,
+      "Price Per Unit": -0.0111,
+      "Total Revenue": -0.008,
+      "Customer Age": -0.0021,
+      "Customer Ratings": -0.2056,
+      "Month": -0.3352,
+      "Year": 1.0,
+      "Day_of_Week_Num": -0.0033
+    },
+    "Day_of_Week_Num": {
+      "Units Sold": -0.0051,
+      "Price Per Unit": 0.0058,
+      "Total Revenue": -0.0079,
+      "Customer Age": -0.0119,
+      "Customer Ratings": 0.0096,
+      "Month": 0.0136,
+      "Year": -0.0033,
+      "Day_of_Week_Num": 1.0
+    }
+  }
+}

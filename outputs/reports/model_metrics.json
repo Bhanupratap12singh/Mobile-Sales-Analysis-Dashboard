@@ -1,0 +1,129 @@
+{
+  "transaction_revenue_prediction": {
+    "train_rows": 3068,
+    "test_rows": 767,
+    "models": {
+      "Linear Regression": {
+        "r2": 0.9083,
+        "mae_inr": 32085.51,
+        "rmse_inr": 42655.42,
+        "mape_pct": 44.99
+      },
+      "Ridge Regression": {
+        "r2": 0.9083,
+        "mae_inr": 32081.72,
+        "rmse_inr": 42653.95,
+        "mape_pct": 44.96
+      },
+      "Random Forest": {
+        "r2": 0.9999,
+        "mae_inr": 612.16,
+        "rmse_inr": 1086.03,
+        "mape_pct": 0.41
+      },
+      "Gradient Boosting": {
+        "r2": 0.9997,
+        "mae_inr": 1959.03,
+        "rmse_inr": 2579.24,
+        "mape_pct": 1.4
+      }
+    },
+    "best_model": "Random Forest",
+    "best_model_artifact": "outputs/models/revenue_predictor.joblib",
+    "top_features": [
+      {
+        "feature": "num__Units Sold",
+        "importance": 0.5327
+      },
+      {
+        "feature": "num__Price Per Unit",
+        "importance": 0.4672
+      },
+      {
+        "feature": "num__Customer Age",
+        "importance": 0.0
+      },
+      {
+        "feature": "num__Month",
+        "importance": 0.0
+      },
+      {
+        "feature": "num__Day_of_Week_Num",
+        "importance": 0.0
+      },
+      {
+        "feature": "num__Customer Ratings",
+        "importance": 0.0
+      },
+      {
+        "feature": "cat__Payment Method_Debit Card",
+        "importance": 0.0
+      },
+      {
+        "feature": "cat__City_Delhi",
+        "importance": 0.0
+      },
+      {
+        "feature": "cat__Mobile Model_OnePlus 9",
+        "importance": 0.0
+      },
+      {
+        "feature": "cat__Payment Method_Cash",
+        "importance": 0.0
+      }
+    ],
+    "chart_path": "outputs/charts/06_model_comparison_actual_vs_pred.png"
+  },
+  "monthly_revenue_forecasting": {
+    "complete_months_used": 35,
+    "excluded_partial_months": [
+      "2021-10",
+      "2024-10"
+    ],
+    "backtest_months": 6,
+    "backtest_mae_inr": 1349159.17,
+    "backtest_rmse_inr": 1775796.97,
+    "backtest_mape_pct": 6.86,
+    "forecast_horizon_months": 6,
+    "forecast": [
+      {
+        "Year_Month": "2024-10",
+        "forecasted_revenue_inr": 21150475.1,
+        "lower_bound_inr": 17669913.04,
+        "upper_bound_inr": 24631037.16
+      },
+      {
+        "Year_Month": "2024-11",
+        "forecasted_revenue_inr": 20054092.27,
+        "lower_bound_inr": 16573530.21,
+        "upper_bound_inr": 23534654.32
+      },
+      {
+        "Year_Month": "2024-12",
+        "forecasted_revenue_inr": 20408364.83,
+        "lower_bound_inr": 16927802.77,
+        "upper_bound_inr": 23888926.89
+      },
+      {
+        "Year_Month": "2025-01",
+        "forecasted_revenue_inr": 20421072.98,
+        "lower_bound_inr": 16940510.92,
+        "upper_bound_inr": 23901635.04
+      },
+      {
+        "Year_Month": "2025-02",
+        "forecasted_revenue_inr": 20738629.3,
+        "lower_bound_inr": 17258067.25,
+        "upper_bound_inr": 24219191.36
+      },
+      {
+        "Year_Month": "2025-03",
+        "forecasted_revenue_inr": 20858330.03,
+        "lower_bound_inr": 17377767.98,
+        "upper_bound_inr": 24338892.09
+      }
+    ],
+    "forecast_csv": "outputs/reports/monthly_forecast.csv",
+    "chart_path": "outputs/charts/07_monthly_revenue_forecast.png"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "raw_rows": 3835,
+  "cleaned_rows": 3835,
+  "raw_missing_cells": 0,
+  "cleaned_missing_cells": 0,
+  "duplicate_transactions_removed": 0,
+  "abbreviated_day_names_standardized": 23,
+  "day_name_date_mismatches_corrected": 0,
+  "date_range": {
+    "start": "2021-10-09",
+    "end": "2024-10-08"
+  },
+  "unique_brands": 5,
+  "unique_models": 15,
+  "unique_cities": 19
+}

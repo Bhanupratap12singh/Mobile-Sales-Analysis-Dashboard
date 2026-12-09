@@ -20,12 +20,12 @@ The **Mobile Sales Data Analytics & Predictive Modeling** project analyzes multi
 | `Mobile Sales Data.xlsx` | Source Data | Raw Excel workbook containing `Sheet1` (3,835 sales transactions) and `Sheet2` (30 Indian city names). |
 | `Mobile_Sales_Data.pbix` | BI Dashboard | Power BI Desktop report with 1 report page, 16 visual containers, embedded data model (`Sales_Data`), and custom store branding. |
 | `Predictive-Analytics-on-Mobile-Sales.pptx` | Presentation | 10-slide overview deck ("DS401 - Advanced Analytics") introducing predictive analytics, methodology, and insights. |
-| `mobile-phone-store-logo-...webp` | Brand Asset | Smartphone store logo image embedded in the Power BI dashboard header. |
+| `assets/mobile-phone-store-logo-you-can-use-many-purpose-such-new-project-presentation-document-website-etc-smartphone-shop-template-148053896.webp` | Brand Asset | Smartphone store logo image embedded in the Power BI dashboard header. |
 | `src/data_cleaning.py` | Python Module | Audits raw Excel data, fixes inconsistencies, engineers features, exports `data/cleaned_mobile_sales.csv` and `outputs/reports/data_quality_report.json`. |
 | `src/eda_analysis.py` | Python Module | Aggregates KPIs and multi-dimensional tables into `outputs/reports/eda_summary.json` and generates 5 EDA charts (`01`–`05`). |
-| `src/predictive_modeling.py` | Python Module | Trains & evaluates 4 regression models + a 6-month Ridge time-series forecaster; saves `outputs/models/revenue_predictor.joblib`, `outputs/reports/model_metrics.json`, `outputs/reports/monthly_forecast.csv`, and 2 charts (`06`–`07`). |
+| `src/predictive_modeling.py` | Python Module | Trains & evaluates 5 leak-free regression models + a recursive 6-month Ridge time-series forecaster; saves the model, metrics, forecast, and 2 charts (`06`–`07`). |
 | `src/run_pipeline.py` | CLI Runner | Runs cleaning -> EDA -> modeling in one command (`python -m src.run_pipeline`). |
-| `tests/test_pipeline.py` | Test Suite | 5 `pytest` tests verifying raw schema, cleaning invariants, KPI totals, model accuracy, and output artifacts. |
+| `tests/test_pipeline.py` | Test Suite | 6 `pytest` tests verifying raw schema, cleaning invariants, KPI totals, leakage-safe features, chronological splitting, and end-to-end outputs. |
 | `data/cleaned_mobile_sales.csv` | Generated Data | Clean, analysis-ready dataset with 22 columns (14 raw + 8 engineered). |
 | `outputs/charts/*.png` | Generated Visuals | 7 high-resolution (150 DPI) PNG visualizations for reports and GitHub README. |
 | `outputs/reports/*.json, *.csv` | Generated Reports | Machine-readable audit, EDA, model metrics, and 6-month forecast CSV. |
@@ -144,33 +144,40 @@ The Power BI report connects to the `Sales_Data` table and exposes **16 visuals*
 ### 7.1 Alignment with Presentation (`Predictive-Analytics-on-Mobile-Sales.pptx`)
 The accompanying 10-slide presentation outlines a Linear Regression workflow (`80/20` train-test split, feature encoding, $R^2$ and MAE evaluation). In the original slide deck, illustrative hardware-spec placeholders (RAM, Storage, Battery) were used as conceptual examples; our Python implementation (`src/predictive_modeling.py`) implements the actual end-to-end ML pipeline directly on the real `Mobile Sales Data.xlsx` columns and expands it with non-linear ensembles and time-series forecasting.
 
-### 7.2 Transaction Revenue Prediction (`80/20` Split: 3,068 Train / 767 Test)
-Target: `Total Revenue` (`Units Sold × Price Per Unit`)
-Features: `Units Sold`, `Price Per Unit`, `Customer Age`, `Customer Ratings`, `Month`, `Day_of_Week_Num`, and one-hot encoded `Brand`, `Mobile Model`, `City`, `Payment Method`.
+### 7.2 Data Leakage Fix
 
-| Model | $R^2$ Score | MAE (INR) | RMSE (INR) | MAPE (%) |
-| --- | ---: | ---: | ---: | ---: |
-| **Linear Regression** | `0.9083` | `₹32,085.51` | `₹42,655.42` | `44.99%` |
-| **Ridge Regression** | `0.9083` | `₹32,081.72` | `₹42,653.95` | `44.96%` |
-| **Gradient Boosting** | `0.9997` | `₹1,959.03` | `₹2,579.24` | `1.40%` |
-| **Random Forest (Best)** | **`0.9999`** | **`₹612.16`** | **`₹1,086.03`** | **`0.41%`** |
+The target `Total Revenue` is defined as `Units Sold × Price Per Unit`. Both inputs reveal the target directly; price bands and other revenue/price-derived fields can also encode it. Customer Ratings and `Is_Satisfied` are post-sale information. The audit found the target-defining inputs in the earlier transaction model and a random train/test split that did not simulate prediction of future sales.
 
-- **Why Tree Ensembles Outperform Linear Models**: Because `Total Revenue` is the multiplicative interaction `Units Sold × Price Per Unit`, additive linear models explain ~90.8% of variance with systematic curvature error at extremes, whereas `Random Forest` and `Gradient Boosting` model the interaction surface accurately (`R² = 0.9999`, feature importances: `Units Sold` = `0.5327`, `Price Per Unit` = `0.4672`).
+The revised transaction model excludes units sold, unit price, revenue, price bands, AOV/revenue-derived values, ratings, and satisfaction indicators. It uses only pre-sale/transaction-context fields: `Customer Age`, `Month`, `Day_of_Week_Num`, `Is_Weekend`, `Quarter`, `Brand`, `Mobile Model`, `City`, and `Payment Method`. Numeric scaling and one-hot encoding (`handle_unknown="ignore"`) are fitted inside a sklearn pipeline on the training data only. The chronological split trains on the earliest 80% of dates and tests on the latest 20% (3,067 train / 768 test rows; train through `2024-02-29`, test from `2024-03-01`).
+
+| Model | Test $R^2$ | Test MAE (INR) | Test RMSE (INR) |
+| --- | ---: | ---: | ---: |
+| Dummy Baseline (Mean) | `-0.0002` | `₹119,385.97` | `₹145,023.86` |
+| Linear Regression | `0.0045` | `₹118,019.20` | `₹144,685.34` |
+| Ridge Regression | `0.0046` | `₹118,020.68` | `₹144,676.32` |
+| Gradient Boosting | `0.0035` | `₹118,286.95` | `₹144,752.76` |
+| **Random Forest (Best)** | **`0.0136`** | **`₹118,007.08`** | **`₹144,020.27`** |
+
+These are the measured holdout results; the weak R² is retained and reported without tuning toward the former leakage-driven scores.
 
 ### 7.3 Monthly Revenue Time-Series Forecasting
 - **Training Window**: `35` complete calendar months (`2021-11` to `2024-09`). Partial boundary months (`2021-10` and `2024-10`) are excluded from training to prevent artificial boundary dips.
 - **Features**: Linear trend index (`t_idx`), cyclical month encoding (`sin_month`, `cos_month`), and autoregressive lags (`lag_1`, `lag_2`, `rolling_3`).
-- **Model & Backtest**: `StandardScaler + Ridge(alpha=5.0)` evaluated on the final `6` complete months achieves **MAE = `₹1,349,159.17`**, **RMSE = `₹1,775,796.97`**, and **MAPE = `6.86%`**.
+- **Model & Backtest**: `StandardScaler + Ridge(alpha=5.0)` is fitted on months before the final six-month holdout. Backtest predictions are recursive, so later holdout months use earlier predictions rather than held-out actual revenue as lag inputs. The measured backtest is **R² = `-0.74`**, **MAE = `₹1,257,346.05`**, **RMSE = `₹1,426,970.73`**, and **MAPE = `6.29%`**.
 - **6-Month Forward Forecast (`outputs/reports/monthly_forecast.csv`)**:
 
 | Month | Forecasted Revenue (INR) | 95% Lower Bound (INR) | 95% Upper Bound (INR) |
 | --- | ---: | ---: | ---: |
-| `2024-10` *(full-month projection)* | ₹21,150,475.10 | ₹17,669,913.04 | ₹24,631,037.16 |
-| `2024-11` | ₹20,054,092.27 | ₹16,573,530.21 | ₹23,534,654.32 |
-| `2024-12` | ₹20,408,364.83 | ₹16,927,802.77 | ₹23,888,926.89 |
-| `2025-01` | ₹20,421,072.98 | ₹16,940,510.92 | ₹23,901,635.04 |
-| `2025-02` | ₹20,738,629.30 | ₹17,258,067.25 | ₹24,219,191.36 |
-| `2025-03` | ₹20,858,330.03 | ₹17,377,767.98 | ₹24,338,892.09 |
+| `2024-10` *(full-month projection)* | ₹21,150,475.10 | ₹18,353,612.47 | ₹23,947,337.73 |
+| `2024-11` | ₹20,054,092.27 | ₹17,257,229.64 | ₹22,850,954.89 |
+| `2024-12` | ₹20,408,364.83 | ₹17,611,502.20 | ₹23,205,227.46 |
+| `2025-01` | ₹20,421,072.98 | ₹17,624,210.35 | ₹23,217,935.61 |
+| `2025-02` | ₹20,738,629.30 | ₹17,941,766.67 | ₹23,535,491.93 |
+| `2025-03` | ₹20,858,330.03 | ₹18,061,467.41 | ₹23,655,192.66 |
+
+### 7.4 Limitations
+
+The dataset appears synthetic: transactions average about five units and prices are evenly spread, which may leave little predictive signal in brand, city, or calendar fields. The monthly forecast uses only 35 complete months, so its backtest and projections should be interpreted cautiously.
 
 ---
 

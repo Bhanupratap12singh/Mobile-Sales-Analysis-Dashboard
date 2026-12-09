@@ -9,7 +9,14 @@ import pandas as pd
 
 from src.data_cleaning import DAY_NAME_MAP, clean_sales_data, load_raw_data
 from src.eda_analysis import compute_eda_summary
-from src.predictive_modeling import forecast_monthly_revenue, train_transaction_revenue_models
+from src.predictive_modeling import (
+    LEAKY_COLUMNS,
+    PRE_SALE_FEATURES,
+    forecast_monthly_revenue,
+    split_chronologically,
+    train_transaction_revenue_models,
+)
+from src.run_pipeline import main as run_pipeline_main
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 RAW_EXCEL = ROOT_DIR / "Mobile Sales Data.xlsx"
@@ -58,6 +65,11 @@ def test_predictive_models_and_forecast_outputs(tmp_path: Path) -> None:
     raw_df = load_raw_data(RAW_EXCEL)
     cleaned_df, _ = clean_sales_data(raw_df)
 
+    assert not set(PRE_SALE_FEATURES).intersection(LEAKY_COLUMNS)
+
+    train_df, test_df = split_chronologically(cleaned_df)
+    assert train_df["Date"].max() < test_df["Date"].min()
+
     charts_dir = tmp_path / "charts"
     models_dir = tmp_path / "models"
     reports_dir = tmp_path / "reports"
@@ -65,8 +77,17 @@ def test_predictive_models_and_forecast_outputs(tmp_path: Path) -> None:
     tx_res = train_transaction_revenue_models(
         cleaned_df, charts_dir=charts_dir, models_dir=models_dir
     )
-    assert tx_res["models"]["Linear Regression"]["r2"] > 0.85
-    assert tx_res["models"][tx_res["best_model"]]["r2"] > 0.99
+    assert set(tx_res["features_used"]) == set(PRE_SALE_FEATURES)
+    assert not set(tx_res["features_used"]).intersection(LEAKY_COLUMNS)
+    assert set(tx_res["models"]) == {
+        "Dummy Baseline (Mean)",
+        "Linear Regression",
+        "Ridge Regression",
+        "Gradient Boosting",
+        "Random Forest",
+    }
+    for model_metrics in tx_res["models"].values():
+        assert {"r2", "mae_inr", "rmse_inr"}.issubset(model_metrics)
     assert (models_dir / "revenue_predictor.joblib").exists()
     assert (charts_dir / "06_model_comparison_actual_vs_pred.png").exists()
 
@@ -75,9 +96,22 @@ def test_predictive_models_and_forecast_outputs(tmp_path: Path) -> None:
     )
     assert ts_res["complete_months_used"] == 35
     assert len(ts_res["forecast"]) == 6
-    assert ts_res["backtest_mape_pct"] < 15.0
+    assert ts_res["backtest_months"] == 6
     assert (reports_dir / "monthly_forecast.csv").exists()
     assert (charts_dir / "07_monthly_revenue_forecast.png").exists()
+
+
+def test_pipeline_runs_end_to_end(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.chdir(tmp_path)
+
+    run_pipeline_main(input_excel=str(RAW_EXCEL))
+
+    metrics_path = tmp_path / "outputs" / "reports" / "model_metrics.json"
+    metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+    assert "Dummy Baseline (Mean)" in metrics["transaction_revenue_prediction"]["models"]
+    assert len(metrics["monthly_revenue_forecasting"]["forecast"]) == 6
+    assert (tmp_path / "outputs" / "models" / "revenue_predictor.joblib").exists()
+    assert (tmp_path / "outputs" / "charts" / "07_monthly_revenue_forecast.png").exists()
 
 
 def test_generated_outputs_exist() -> None:

@@ -1,75 +1,114 @@
 {
   "transaction_revenue_prediction": {
-    "train_rows": 3068,
-    "test_rows": 767,
+    "split_strategy": "chronological",
+    "train_rows": 3067,
+    "test_rows": 768,
+    "train_date_range": {
+      "start": "2021-10-09",
+      "end": "2024-02-29"
+    },
+    "test_date_range": {
+      "start": "2024-03-01",
+      "end": "2024-10-08"
+    },
+    "features_used": [
+      "Customer Age",
+      "Month",
+      "Day_of_Week_Num",
+      "Is_Weekend",
+      "Brand",
+      "Mobile Model",
+      "City",
+      "Payment Method",
+      "Quarter"
+    ],
+    "excluded_leaky_features": [
+      "AOV",
+      "Average Order Value",
+      "Customer Ratings",
+      "Is_Satisfied",
+      "Price Band",
+      "Price Per Unit",
+      "Price_Segment",
+      "Revenue Per Unit",
+      "Revenue Share",
+      "Total Revenue",
+      "Units Sold"
+    ],
     "models": {
+      "Dummy Baseline (Mean)": {
+        "r2": -0.0002,
+        "mae_inr": 119385.97,
+        "rmse_inr": 145023.86,
+        "mape_pct": 146.84
+      },
       "Linear Regression": {
-        "r2": 0.9083,
-        "mae_inr": 32085.51,
-        "rmse_inr": 42655.42,
-        "mape_pct": 44.99
+        "r2": 0.0045,
+        "mae_inr": 118019.2,
+        "rmse_inr": 144685.34,
+        "mape_pct": 144.54
       },
       "Ridge Regression": {
-        "r2": 0.9083,
-        "mae_inr": 32081.72,
-        "rmse_inr": 42653.95,
-        "mape_pct": 44.96
-      },
-      "Random Forest": {
-        "r2": 0.9999,
-        "mae_inr": 612.16,
-        "rmse_inr": 1086.03,
-        "mape_pct": 0.41
+        "r2": 0.0046,
+        "mae_inr": 118020.68,
+        "rmse_inr": 144676.32,
+        "mape_pct": 144.56
       },
       "Gradient Boosting": {
-        "r2": 0.9997,
-        "mae_inr": 1959.03,
-        "rmse_inr": 2579.24,
-        "mape_pct": 1.4
+        "r2": 0.0035,
+        "mae_inr": 118286.95,
+        "rmse_inr": 144752.76,
+        "mape_pct": 145.63
+      },
+      "Random Forest": {
+        "r2": 0.0136,
+        "mae_inr": 118007.08,
+        "rmse_inr": 144020.27,
+        "mape_pct": 145.44
       }
     },
     "best_model": "Random Forest",
     "best_model_artifact": "outputs/models/revenue_predictor.joblib",
-    "top_features": [
-      {
-        "feature": "num__Units Sold",
-        "importance": 0.5327
-      },
-      {
-        "feature": "num__Price Per Unit",
-        "importance": 0.4672
-      },
+    "top_rf_features": [
       {
         "feature": "num__Customer Age",
-        "importance": 0.0
+        "importance": 0.2496
       },
       {
         "feature": "num__Month",
-        "importance": 0.0
+        "importance": 0.1321
       },
       {
         "feature": "num__Day_of_Week_Num",
-        "importance": 0.0
-      },
-      {
-        "feature": "num__Customer Ratings",
-        "importance": 0.0
+        "importance": 0.1043
       },
       {
         "feature": "cat__Payment Method_Debit Card",
-        "importance": 0.0
+        "importance": 0.0326
       },
       {
-        "feature": "cat__City_Delhi",
-        "importance": 0.0
+        "feature": "cat__Payment Method_UPI",
+        "importance": 0.0304
       },
       {
-        "feature": "cat__Mobile Model_OnePlus 9",
-        "importance": 0.0
+        "feature": "cat__City_Chennai",
+        "importance": 0.0246
+      },
+      {
+        "feature": "cat__Payment Method_Credit Card",
+        "importance": 0.0246
       },
       {
         "feature": "cat__Payment Method_Cash",
-        "importance": 0.0
+        "importance": 0.0232
+      },
+      {
+        "feature": "cat__City_Delhi",
+        "importance": 0.0221
+      },
+      {
+        "feature": "cat__City_Mumbai",
+        "importance": 0.0171
       }
     ],
     "chart_path": "outputs/charts/06_model_comparison_actual_vs_pred.png"
@@ -81,46 +120,47 @@
       "2024-10"
     ],
     "backtest_months": 6,
-    "backtest_mae_inr": 1349159.17,
-    "backtest_rmse_inr": 1775796.97,
-    "backtest_mape_pct": 6.86,
+    "backtest_r2": -0.74,
+    "backtest_mae_inr": 1257346.05,
+    "backtest_rmse_inr": 1426970.73,
+    "backtest_mape_pct": 6.29,
     "forecast_horizon_months": 6,
     "forecast": [
       {
         "Year_Month": "2024-10",
         "forecasted_revenue_inr": 21150475.1,
-        "lower_bound_inr": 17669913.04,
-        "upper_bound_inr": 24631037.16
+        "lower_bound_inr": 18353612.47,
+        "upper_bound_inr": 23947337.73
       },
       {
         "Year_Month": "2024-11",
         "forecasted_revenue_inr": 20054092.27,
-        "lower_bound_inr": 16573530.21,
-        "upper_bound_inr": 23534654.32
+        "lower_bound_inr": 17257229.64,
+        "upper_bound_inr": 22850954.89
       },
       {
         "Year_Month": "2024-12",
         "forecasted_revenue_inr": 20408364.83,
-        "lower_bound_inr": 16927802.77,
-        "upper_bound_inr": 23888926.89
+        "lower_bound_inr": 17611502.2,
+        "upper_bound_inr": 23205227.46
       },
       {
         "Year_Month": "2025-01",
         "forecasted_revenue_inr": 20421072.98,
-        "lower_bound_inr": 16940510.92,
-        "upper_bound_inr": 23901635.04
+        "lower_bound_inr": 17624210.35,
+        "upper_bound_inr": 23217935.61
       },
       {
         "Year_Month": "2025-02",
         "forecasted_revenue_inr": 20738629.3,
-        "lower_bound_inr": 17258067.25,
-        "upper_bound_inr": 24219191.36
+        "lower_bound_inr": 17941766.67,
+        "upper_bound_inr": 23535491.93
       },
       {
         "Year_Month": "2025-03",
         "forecasted_revenue_inr": 20858330.03,
-        "lower_bound_inr": 17377767.98,
-        "upper_bound_inr": 24338892.09
+        "lower_bound_inr": 18061467.41,
+        "upper_bound_inr": 23655192.66
       }
     ],
     "forecast_csv": "outputs/reports/monthly_forecast.csv",

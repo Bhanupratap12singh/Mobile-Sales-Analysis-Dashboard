@@ -12,21 +12,60 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from sklearn.base import clone
 from sklearn.compose import ColumnTransformer
+from sklearn.dummy import DummyRegressor
 from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import LinearRegression, Ridge
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
-from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
+# Columns known only at/after sale or directly derived from target/price/units (must NEVER be features)
+LEAKY_COLUMNS: set[str] = {
+    "Total Revenue",
+    "Units Sold",
+    "Price Per Unit",
+    "Customer Ratings",
+    "Price_Segment",
+    "Price Band",
+    "AOV",
+    "Average Order Value",
+    "Revenue Per Unit",
+    "Revenue Share",
+    "Is_Satisfied",
+}
+
+# Strictly pre-sale features known prior to transaction completion
+PRE_SALE_NUMERIC_FEATURES: list[str] = [
+    "Customer Age",
+    "Month",
+    "Day_of_Week_Num",
+    "Is_Weekend",
+]
+
+PRE_SALE_CATEGORICAL_FEATURES: list[str] = [
+    "Brand",
+    "Mobile Model",
+    "City",
+    "Payment Method",
+    "Quarter",
+]
+
+PRE_SALE_FEATURES: list[str] = PRE_SALE_NUMERIC_FEATURES + PRE_SALE_CATEGORICAL_FEATURES
+
 
 def _regression_metrics(y_true: np.ndarray | pd.Series, y_pred: np.ndarray) -> dict[str, float]:
-    """Compute standard regression evaluation metrics."""
+    """Compute standard regression evaluation metrics (R2, MAE, RMSE, MAPE)."""
     mae = float(mean_absolute_error(y_true, y_pred))
     rmse = float(np.sqrt(mean_squared_error(y_true, y_pred)))
     r2 = float(r2_score(y_true, y_pred))
-    mape = float(np.mean(np.abs((np.asarray(y_true) - y_pred) / np.clip(np.asarray(y_true), 1e-6, None))) * 100)
+    mape = float(
+        np.mean(
+            np.abs((np.asarray(y_true) - y_pred) / np.clip(np.asarray(y_true), 1e-6, None))
+        )
+        * 100
+    )
     return {
         "r2": round(r2, 4),
         "mae_inr": round(mae, 2),
@@ -35,42 +74,64 @@ def _regression_metrics(y_true: np.ndarray | pd.Series, y_pred: np.ndarray) -> d
     }
 
 
+def split_chronologically(
+    df: pd.DataFrame, train_frac: float = 0.80
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Split transactions strictly chronologically so max(train Date) < min(test Date)."""
+    ordered = df.copy()
+    ordered["Date"] = pd.to_datetime(ordered["Date"])
+    ordered = ordered.sort_values(["Date", "Transaction ID"]).reset_index(drop=True)
+
+    split_pos = int(len(ordered) * train_frac)
+    cutoff_date = ordered["Date"].iloc[split_pos]
+
+    train_df = ordered[ordered["Date"] < cutoff_date].copy()
+    test_df = ordered[ordered["Date"] >= cutoff_date].copy()
+
+    if train_df.empty or test_df.empty:
+        raise ValueError("Chronological split produced an empty train or test partition.")
+    if train_df["Date"].max() >= test_df["Date"].min():
+        raise AssertionError("Chronological split violated: train dates overlap test dates.")
+
+    return train_df, test_df
+
+
 def train_transaction_revenue_models(
     df: pd.DataFrame,
     charts_dir: str | Path = "outputs/charts",
     models_dir: str | Path = "outputs/models",
 ) -> dict[str, Any]:
-    """Train and compare regression models predicting transaction-level Total Revenue."""
-    numeric_features = [
-        "Units Sold",
-        "Price Per Unit",
-        "Customer Age",
-        "Customer Ratings",
-        "Month",
-        "Day_of_Week_Num",
-    ]
-    categorical_features = ["Brand", "Mobile Model", "City", "Payment Method"]
+    """Train and evaluate leak-free pre-sale models predicting transaction Total Revenue."""
+    overlap = set(PRE_SALE_FEATURES).intersection(LEAKY_COLUMNS)
+    if overlap:
+        raise ValueError(f"Leaking columns detected in feature list: {sorted(overlap)}")
 
-    X = df[numeric_features + categorical_features]
-    y = df["Total Revenue"]
+    work_df = df.copy()
+    work_df["Is_Weekend"] = work_df["Is_Weekend"].astype(int)
 
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.20, random_state=42
-    )
+    train_df, test_df = split_chronologically(work_df, train_frac=0.80)
+
+    X_train = train_df[PRE_SALE_FEATURES]
+    y_train = train_df["Total Revenue"]
+    X_test = test_df[PRE_SALE_FEATURES]
+    y_test = test_df["Total Revenue"]
 
     preprocessor = ColumnTransformer(
         transformers=[
-            ("num", StandardScaler(), numeric_features),
-            ("cat", OneHotEncoder(handle_unknown="ignore"), categorical_features),
+            ("num", StandardScaler(), PRE_SALE_NUMERIC_FEATURES),
+            ("cat", OneHotEncoder(handle_unknown="ignore"), PRE_SALE_CATEGORICAL_FEATURES),
         ]
     )
 
     candidates = {
+        "Dummy Baseline (Mean)": DummyRegressor(strategy="mean"),
         "Linear Regression": LinearRegression(),
         "Ridge Regression": Ridge(alpha=1.0),
-        "Random Forest": RandomForestRegressor(n_estimators=200, random_state=42, n_jobs=-1),
         "Gradient Boosting": GradientBoostingRegressor(
-            n_estimators=200, learning_rate=0.08, max_depth=4, random_state=42
+            n_estimators=200, learning_rate=0.05, max_depth=3, random_state=42
+        ),
+        "Random Forest": RandomForestRegressor(
+            n_estimators=200, max_depth=8, min_samples_leaf=5, random_state=42, n_jobs=-1
         ),
     }
 
@@ -79,7 +140,7 @@ def train_transaction_revenue_models(
     trained_pipelines: dict[str, Pipeline] = {}
 
     for name, estimator in candidates.items():
-        pipe = Pipeline(steps=[("preprocessor", preprocessor), ("model", estimator)])
+        pipe = Pipeline(steps=[("preprocessor", clone(preprocessor)), ("model", estimator)])
         pipe.fit(X_train, y_train)
         y_pred = pipe.predict(X_test)
         results[name] = _regression_metrics(y_test, y_pred)
@@ -95,36 +156,70 @@ def train_transaction_revenue_models(
     best_model_path = model_out_dir / "revenue_predictor.joblib"
     joblib.dump(best_pipe, best_model_path)
 
-    # Extract feature importances from Gradient Boosting / Random Forest
-    feature_names = best_pipe.named_steps["preprocessor"].get_feature_names_out()
-    model_step = best_pipe.named_steps["model"]
-    top_features: list[dict[str, float | str]] = []
-    if hasattr(model_step, "feature_importances_"):
-        importances = model_step.feature_importances_
-        ranked = sorted(zip(feature_names, importances), key=lambda x: -x[1])[:10]
-        top_features = [
-            {"feature": str(fname), "importance": round(float(imp), 4)}
-            for fname, imp in ranked
-        ]
+    # Extract feature importances from Random Forest (or best tree model) for interpretability
+    rf_pipe = trained_pipelines["Random Forest"]
+    feature_names = rf_pipe.named_steps["preprocessor"].get_feature_names_out()
+    importances = rf_pipe.named_steps["model"].feature_importances_
+    ranked = sorted(zip(feature_names, importances), key=lambda x: -x[1])[:10]
+    top_rf_features = [
+        {"feature": str(fname), "importance": round(float(imp), 4)}
+        for fname, imp in ranked
+    ]
 
-    # Plot Actual vs Predicted comparison (Linear Regression vs Best Model)
+    # Plot Model RMSE comparison & Actual vs Predicted (with Dummy Mean reference)
     out_charts = Path(charts_dir)
     out_charts.mkdir(parents=True, exist_ok=True)
-    fig, axes = plt.subplots(1, 2, figsize=(13, 5.5))
+    fig, axes = plt.subplots(1, 2, figsize=(14, 5.5))
 
-    for ax, m_name, color in [
-        (axes[0], "Linear Regression", "#1f77b4"),
-        (axes[1], best_model_name, "#2ca02c"),
-    ]:
-        preds = predictions[m_name]
-        metrics = results[m_name]
-        ax.scatter(y_test / 1e5, preds / 1e5, alpha=0.45, s=18, color=color, edgecolors="none")
-        max_val = max(float(y_test.max()), float(preds.max())) / 1e5
-        ax.plot([0, max_val], [0, max_val], "r--", linewidth=1.5, label="Ideal Fit (y = x)")
-        ax.set_title(f"{m_name}\nR² = {metrics['r2']:.4f} | MAE = ₹{metrics['mae_inr']:,.0f}")
-        ax.set_xlabel("Actual Revenue (₹ Lakhs)")
-        ax.set_ylabel("Predicted Revenue (₹ Lakhs)")
-        ax.legend()
+    model_names = list(results.keys())
+    rmses = [results[m]["rmse_inr"] / 1e3 for m in model_names]
+    r2s = [results[m]["r2"] for m in model_names]
+    colors = ["#7f7f7f" if "Dummy" in m else "#1f77b4" for m in model_names]
+    bars = axes[0].barh(model_names, rmses, color=colors)
+    axes[0].set_title("Pre-Sale Revenue Prediction: Test RMSE by Model")
+    axes[0].set_xlabel("Test RMSE (₹ Thousands) — Lower is Better")
+    axes[0].invert_yaxis()
+    for bar, r2_val, rmse_val in zip(bars, r2s, rmses):
+        axes[0].text(
+            bar.get_width() + max(rmses) * 0.01,
+            bar.get_y() + bar.get_height() / 2,
+            f"₹{rmse_val:,.1f}K (R²={r2_val:.4f})",
+            va="center",
+            fontsize=8.5,
+        )
+    axes[0].set_xlim(0, max(rmses) * 1.38)
+
+    # Right panel: Actual vs Predicted for Ridge Regression & Random Forest vs Dummy Mean
+    dummy_mean = float(predictions["Dummy Baseline (Mean)"][0]) / 1e5
+    axes[1].scatter(
+        y_test / 1e5,
+        predictions["Ridge Regression"] / 1e5,
+        alpha=0.35,
+        s=18,
+        color="#1f77b4",
+        label=f"Ridge (R²={results['Ridge Regression']['r2']:.4f})",
+    )
+    axes[1].scatter(
+        y_test / 1e5,
+        predictions["Random Forest"] / 1e5,
+        alpha=0.35,
+        s=18,
+        color="#2ca02c",
+        label=f"Random Forest (R²={results['Random Forest']['r2']:.4f})",
+    )
+    axes[1].axhline(
+        dummy_mean,
+        color="#7f7f7f",
+        linestyle=":",
+        linewidth=1.5,
+        label=f"Dummy Mean (₹{dummy_mean:.2f}L)",
+    )
+    max_val = float(y_test.max()) / 1e5
+    axes[1].plot([0, max_val], [0, max_val], "r--", linewidth=1.3, label="Ideal Fit (y = x)")
+    axes[1].set_title("Chronological Test Set: Actual vs. Predicted Revenue")
+    axes[1].set_xlabel("Actual Revenue (₹ Lakhs)")
+    axes[1].set_ylabel("Predicted Revenue (₹ Lakhs)")
+    axes[1].legend(fontsize=8.5)
 
     plt.tight_layout()
     chart_path = out_charts / "06_model_comparison_actual_vs_pred.png"
@@ -132,12 +227,23 @@ def train_transaction_revenue_models(
     plt.close(fig)
 
     return {
+        "split_strategy": "chronological",
         "train_rows": len(X_train),
         "test_rows": len(X_test),
+        "train_date_range": {
+            "start": train_df["Date"].min().strftime("%Y-%m-%d"),
+            "end": train_df["Date"].max().strftime("%Y-%m-%d"),
+        },
+        "test_date_range": {
+            "start": test_df["Date"].min().strftime("%Y-%m-%d"),
+            "end": test_df["Date"].max().strftime("%Y-%m-%d"),
+        },
+        "features_used": PRE_SALE_FEATURES,
+        "excluded_leaky_features": sorted(LEAKY_COLUMNS),
         "models": results,
         "best_model": best_model_name,
         "best_model_artifact": str(best_model_path).replace("\\", "/"),
-        "top_features": top_features,
+        "top_rf_features": top_rf_features,
         "chart_path": str(chart_path).replace("\\", "/"),
     }
 
@@ -148,7 +254,7 @@ def forecast_monthly_revenue(
     charts_dir: str | Path = "outputs/charts",
     reports_dir: str | Path = "outputs/reports",
 ) -> dict[str, Any]:
-    """Build a monthly revenue forecasting model on complete calendar months and project forward."""
+    """Build a leak-free monthly revenue forecasting model on complete calendar months."""
     monthly = (
         df.groupby("Year_Month", as_index=False)
         .agg(
@@ -160,7 +266,7 @@ def forecast_monthly_revenue(
         .reset_index(drop=True)
     )
 
-    # Filter out partial boundary months (< 85 transactions) so trend isn't distorted
+    # Exclude partial boundary months (dataset starts 2021-10-09 and ends 2024-10-08)
     complete_monthly = monthly[monthly["transactions"] >= 85].copy().reset_index(drop=True)
     complete_monthly["period"] = pd.PeriodIndex(complete_monthly["Year_Month"], freq="M")
     complete_monthly["month_num"] = complete_monthly["period"].dt.month
@@ -174,7 +280,7 @@ def forecast_monthly_revenue(
     model_df = complete_monthly.dropna().reset_index(drop=True)
     feature_cols = ["t_idx", "sin_month", "cos_month", "lag_1", "lag_2", "rolling_3"]
 
-    # Chronological 80/20 split for time-series evaluation
+    # Chronological 6-month holdout backtest (train strictly before test months)
     split_idx = max(int(len(model_df) * 0.8), len(model_df) - 6)
     train_df = model_df.iloc[:split_idx]
     test_df = model_df.iloc[split_idx:]
@@ -183,10 +289,35 @@ def forecast_monthly_revenue(
         steps=[("scaler", StandardScaler()), ("ridge", Ridge(alpha=5.0))]
     )
     ts_model.fit(train_df[feature_cols], train_df["total_revenue"])
-    test_preds = ts_model.predict(test_df[feature_cols])
+
+    # Roll the holdout forward recursively: only training history and prior
+    # predictions are available when forecasting later test months.
+    history_revs = complete_monthly.loc[
+        complete_monthly["Year_Month"] < test_df.iloc[0]["Year_Month"], "total_revenue"
+    ].astype(float).tolist()
+    test_predictions: list[float] = []
+    for row in test_df.itertuples(index=False):
+        test_features = pd.DataFrame(
+            [
+                {
+                    "t_idx": row.t_idx,
+                    "sin_month": row.sin_month,
+                    "cos_month": row.cos_month,
+                    "lag_1": history_revs[-1],
+                    "lag_2": history_revs[-2],
+                    "rolling_3": float(np.mean(history_revs[-3:])),
+                }
+            ],
+            columns=feature_cols,
+        )
+        prediction = float(ts_model.predict(test_features)[0])
+        test_predictions.append(prediction)
+        history_revs.append(prediction)
+    test_preds = np.asarray(test_predictions)
 
     mae = float(mean_absolute_error(test_df["total_revenue"], test_preds))
     rmse = float(np.sqrt(mean_squared_error(test_df["total_revenue"], test_preds)))
+    r2 = float(r2_score(test_df["total_revenue"], test_preds))
     mape = float(
         np.mean(
             np.abs((test_df["total_revenue"].values - test_preds) / test_df["total_revenue"].values)
@@ -194,7 +325,7 @@ def forecast_monthly_revenue(
         * 100
     )
 
-    # Refit on all complete months for forward forecasting
+    # Refit on all complete historical months only after backtest evaluation
     ts_model.fit(model_df[feature_cols], model_df["total_revenue"])
 
     history_revs = list(complete_monthly["total_revenue"].astype(float))
@@ -238,7 +369,7 @@ def forecast_monthly_revenue(
     forecast_csv = out_reports / "monthly_forecast.csv"
     forecast_df.to_csv(forecast_csv, index=False)
 
-    # Plot historical + test fit + future forecast
+    # Plot historical + backtest + future forecast
     out_charts = Path(charts_dir)
     out_charts.mkdir(parents=True, exist_ok=True)
     fig, ax = plt.subplots(figsize=(13, 5.5))
@@ -289,6 +420,7 @@ def forecast_monthly_revenue(
         "complete_months_used": len(complete_monthly),
         "excluded_partial_months": monthly[monthly["transactions"] < 85]["Year_Month"].tolist(),
         "backtest_months": len(test_df),
+        "backtest_r2": round(r2, 4),
         "backtest_mae_inr": round(mae, 2),
         "backtest_rmse_inr": round(rmse, 2),
         "backtest_mape_pct": round(mape, 2),
